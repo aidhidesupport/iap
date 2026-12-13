@@ -8,6 +8,27 @@ import { spawnSync } from 'node:child_process';
 import { observe, verifyAssessment, runHook, assessmentTemplate, status, handoff, shareSummary, shareMarkdown } from './checkpoint.mjs';
 
 const cli = fileURLToPath(new URL('./checkpoint.mjs', import.meta.url));
+test('stdin import does not run the CLI or resolve the stdin marker as a file', () => {
+  const result = spawnSync(process.execPath, ['--input-type=module', '-'], {
+    input: `await import(${JSON.stringify(new URL('./checkpoint.mjs', import.meta.url).href)});`, encoding: 'utf8'
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, '');
+});
+test('missing importing entrypoint is harmless and symlink CLI still runs', t => {
+  const imported = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `process.argv[1] = ${JSON.stringify(path.join(os.tmpdir(), 'iap-missing-entrypoint-' + process.pid))}; await import(${JSON.stringify(new URL('./checkpoint.mjs', import.meta.url).href)});`], { encoding: 'utf8' });
+  assert.equal(imported.status, 0, imported.stderr);
+  assert.equal(imported.stdout, '');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'iap-entrypoint-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const linked = path.join(root, 'linked.mjs');
+  fs.symlinkSync(cli, linked);
+  const result = spawnSync(process.execPath, [linked, '--help'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(JSON.parse(result.stdout).commands.includes('observe'));
+});
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'iap-checkpoint-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

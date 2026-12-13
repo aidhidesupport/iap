@@ -324,7 +324,12 @@ export function main(args) {
       : { error: 'IAP could not read or validate the explicitly configured inputs.' }, exitCode: command === 'hook' ? 0 : 1 };
   }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+function isEntrypoint() {
+  if (!process.argv[1] || process.argv[1] === '-') return false;
+  try { return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href; }
+  catch { return false; }
+}
+if (isEntrypoint()) {
   const result = main(process.argv.slice(2));
   process.stdout.write(typeof result.output === 'string' ? result.output : JSON.stringify(result.output, null, 2) + '\n');
   process.exitCode = result.exitCode;

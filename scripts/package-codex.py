@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "checkpoint.mjs", "local-files.mjs", "manage.mjs", "pilot.mjs",
     "checkpoint.test.mjs", "manage.test.mjs", "pilot.test.mjs",
-    "LICENSE", "NOTICE", "README.md", "PM_GUIDE.md", "STATUS.md",
+    "LICENSE", "NOTICE", "README.md", "MANUAL_WORKFLOW.md", "PM_GUIDE.md", "STATUS.md",
     "PILOT_RUNBOOK.md", "package.json", "example/artifact.txt",
     "example/.iap/contract.json", "example/.iap/assessment.json",
     "example/paired-session.md", "example/pilot-measurements.json",
